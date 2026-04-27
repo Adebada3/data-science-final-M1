@@ -84,4 +84,5 @@ curl -X POST http://localhost:8000/predict \
 - 1 = Panne probable dans les 24h
 
 ## Auteur
+Cheryle Ebing'ne & Derya Keskin
 Projet M1 Data Engineering — EFREI 2025-26
