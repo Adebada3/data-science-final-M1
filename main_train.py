@@ -59,8 +59,7 @@ cms["XGBoost"]   = confusion_matrix(y_test, y_pred)
 probas["XGBoost"] = y_proba
 
 # MLP
-m, y_pred, y_proba = evaluate_model("MLP (Deep Learning)", mlp_model, X_test, y_test,
-                                     is_mlp=True, preprocessor=prep_mlp)
+m, y_pred, y_proba = evaluate_model("MLP (Deep Learning)", mlp_model, X_test, y_test)
 results.append(m)
 cms["MLP (Deep Learning)"]   = confusion_matrix(y_test, y_pred)
 probas["MLP (Deep Learning)"] = y_proba
@@ -92,8 +91,7 @@ joblib.dump(lr_model,  "models/logistic_regression.pkl")
 joblib.dump(rf_model,  "models/random_forest.pkl")
 joblib.dump(xgb_model, "models/gradient_boosting.pkl")
 joblib.dump(xgb_model, "models/best_model.pkl")
-joblib.dump(prep_mlp,  "models/preprocessor_mlp.pkl")
-mlp_model.save("models/mlp_model.keras")
+joblib.dump(mlp_model, "models/mlp_model.pkl")
 
 print("✅ Tous les modèles sauvegardés dans models/")
 print("\n🎉 ENTRAÎNEMENT COMPLET TERMINÉ !")

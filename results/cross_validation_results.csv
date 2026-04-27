@@ -1,0 +1,5 @@
+Modèle,Accuracy (moy),Accuracy (std),Precision (moy),Precision (std),Recall (moy),Recall (std),F1 (moy),F1 (std),ROC-AUC (moy),ROC-AUC (std)
+Logistic Regression,0.9109,0.0054,0.6455,0.0175,0.886,0.0068,0.7467,0.0118,0.9569,0.0027
+Random Forest,0.9699,0.0027,0.9219,0.016,0.8711,0.011,0.8956,0.0089,0.9937,0.0009
+XGBoost,0.9575,0.0045,0.7973,0.0191,0.9567,0.0044,0.8697,0.0124,0.9926,0.0008
+MLP (Deep Learning),0.9499,0.0053,0.8414,0.024,0.8163,0.0247,0.8284,0.0183,0.9794,0.0052

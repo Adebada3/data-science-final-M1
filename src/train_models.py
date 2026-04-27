@@ -1,12 +1,10 @@
 import numpy as np
-import joblib
-import os
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import Pipeline
+from sklearn.base import clone
 from xgboost import XGBClassifier
-import tensorflow as tf
-from tensorflow import keras
 
 # ── MODÈLE 1 : Régression Logistique (Baseline) ──
 def train_logistic(X_train, y_train, preprocessor):
@@ -45,7 +43,6 @@ def train_xgboost(X_train, y_train, preprocessor):
     neg = (y_train == 0).sum()
     pos = (y_train == 1).sum()
     spw = neg / pos
-
     model = Pipeline([
         ('preprocessor', preprocessor),
         ('clf', XGBClassifier(
@@ -62,71 +59,25 @@ def train_xgboost(X_train, y_train, preprocessor):
     print("✅ XGBoost terminé")
     return model
 
-# ── MODÈLE 4 : MLP Deep Learning ──
-def build_mlp(input_dim):
-    model = keras.Sequential([
-        keras.layers.Input(shape=(input_dim,)),
-        keras.layers.Dense(128, activation='relu'),
-        keras.layers.BatchNormalization(),
-        keras.layers.Dropout(0.3),
-        keras.layers.Dense(64, activation='relu'),
-        keras.layers.BatchNormalization(),
-        keras.layers.Dropout(0.2),
-        keras.layers.Dense(32, activation='relu'),
-        keras.layers.Dense(1, activation='sigmoid')
-    ])
-    model.compile(
-        optimizer=keras.optimizers.Adam(learning_rate=0.001),
-        loss='binary_crossentropy',
-        metrics=['accuracy']
-    )
-    return model
-
+# ── MODÈLE 4 : MLP Deep Learning (sklearn) ──
 def train_mlp(X_train, y_train, preprocessor):
-    print("Entraînement MLP (Deep Learning)...")
-    
-    from sklearn.base import clone
-    prep_mlp = clone(preprocessor)
-    prep_mlp.fit(X_train)
-    X_train_proc = prep_mlp.transform(X_train)
-    
-    neg = (y_train == 0).sum()
-    pos = (y_train == 1).sum()
-    class_weight = {0: 1.0, 1: float(neg / pos)}
-    
-    input_dim = X_train_proc.shape[1]
-    
-    # Architecture plus légère = beaucoup plus rapide
-    mlp = keras.Sequential([
-        keras.layers.Input(shape=(input_dim,)),
-        keras.layers.Dense(64, activation='relu'),
-        keras.layers.Dropout(0.3),
-        keras.layers.Dense(32, activation='relu'),
-        keras.layers.Dense(1, activation='sigmoid')
+    print("Entraînement MLP (Deep Learning - sklearn)...")
+
+    model = Pipeline([
+        ('preprocessor', clone(preprocessor)),
+        ('clf', MLPClassifier(
+            hidden_layer_sizes=(64, 32),
+            activation='relu',
+            solver='adam',
+            learning_rate_init=0.001,
+            max_iter=50,
+            early_stopping=True,
+            validation_fraction=0.15,
+            n_iter_no_change=5,
+            random_state=42,
+            verbose=True
+        ))
     ])
-    mlp.compile(
-        optimizer=keras.optimizers.Adam(learning_rate=0.001),
-        loss='binary_crossentropy',
-        metrics=['accuracy']
-    )
-    
-    callbacks = [
-        keras.callbacks.EarlyStopping(
-            patience=5,               # réduit de 10 à 5
-            restore_best_weights=True,
-            monitor='val_loss'
-        )
-    ]
-    
-    mlp.fit(
-        X_train_proc, y_train.values,
-        epochs=30,                    # réduit de 100 à 30
-        batch_size=512,               # augmenté pour aller plus vite
-        validation_split=0.15,
-        class_weight=class_weight,
-        callbacks=callbacks,
-        verbose=1
-    )
-    
+    model.fit(X_train, y_train)
     print("✅ MLP terminé")
-    return mlp, prep_mlp
+    return model, None
